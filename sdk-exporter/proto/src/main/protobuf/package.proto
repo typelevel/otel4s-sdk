@@ -22,6 +22,7 @@ option (scalapb.options) = {
 
   // override the package, so we can access the models
   package_name: "org.typelevel.otel4s.sdk.exporter.proto"
+  object_annotations: "private[exporter]"
 
   aux_message_options: [
     {
@@ -37,6 +38,7 @@ option (scalapb.options) = {
       target: "*"
       options: {
         base_annotations: "private[exporter]"
+        companion_annotations: "private[exporter]"
       }
     }
   ]
