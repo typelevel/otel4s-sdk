@@ -368,28 +368,6 @@ lazy val `sdk-exporter-proto` =
       Compile / PB.targets ++= Seq(
         scalapb.gen(grpc = false) -> (Compile / sourceManaged).value / "scalapb"
       ),
-      Compile / PB.generate := {
-        val files = (Compile / PB.generate).value
-
-        files.filter(_.isFile).foreach { file =>
-          val content = IO.read(file)
-
-          // see: https://github.com/scalapb/ScalaPB/issues/1778
-          val updated = content
-            .replaceAll(
-              """(?m)^object (\w+) extends _root_\.scalapb\.GeneratedEnumCompanion\[\w+\]""",
-              "private[exporter] object $1 extends _root_.scalapb.GeneratedEnumCompanion[$1]"
-            )
-            .replaceAll(
-              """(?m)^object (\w+) extends _root_\.scalapb\.GeneratedFileObject""",
-              "private[exporter] object $1 extends _root_.scalapb.GeneratedFileObject"
-            )
-
-          IO.write(file, updated)
-        }
-
-        files
-      },
       scalacOptions := {
         val opts = scalacOptions.value
         if (tlIsScala3.value) opts.filterNot(_ == "-Wvalue-discard") else opts
