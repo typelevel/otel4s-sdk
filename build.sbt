@@ -44,6 +44,9 @@ val Scala213 = "2.13.18"
 ThisBuild / crossScalaVersions := Seq(Scala213, "3.3.9")
 ThisBuild / scalaVersion := Scala213 // the default Scala
 
+ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"))
+ThisBuild / tlJdkRelease := Some(8)
+
 ThisBuild / githubWorkflowOSes := Seq("ubuntu-24.04")
 ThisBuild / githubWorkflowBuildPreamble ++= Seq(
   WorkflowStep.Run(
@@ -87,16 +90,16 @@ ThisBuild / mergifyPrRules ++= Seq(
 val CatsVersion = "2.13.0"
 val CatsEffectVersion = "3.7.1"
 val CatsMtlVersion = "1.7.0"
-val FS2Version = "3.14.0"
+val FS2Version = "3.16.0"
 val MUnitVersion = "1.3.6"
 val MUnitScalaCheckVersion = "1.3.1"
 val MUnitCatsEffectVersion = "2.2.1"
 val MUnitDisciplineVersion = "2.0.0"
 val MUnitScalaCheckEffectVersion = "2.1.0"
-val OpenTelemetryVersion = "1.67.0"
+val OpenTelemetryVersion = "1.68.0"
 val OpenTelemetryProtoVersion = "1.11.1-alpha"
 val ScodecVersion = "1.2.5"
-val Http4sVersion = "0.23.38"
+val Http4sVersion = "0.23.39"
 val CirceVersion = "0.14.17"
 val ScalaPBCirceVersion = "0.16.0"
 val CaseInsensitiveVersion = "1.5.0"
