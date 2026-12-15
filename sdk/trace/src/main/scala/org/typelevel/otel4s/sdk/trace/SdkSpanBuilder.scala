@@ -18,13 +18,13 @@ package org.typelevel.otel4s
 package sdk
 package trace
 
-import cats.arrow.FunctionK
+import cats.effect.Ref
 import cats.effect.Resource
 import cats.effect.Temporal
+import cats.effect.syntax.monadCancel._
 import cats.syntax.flatMap._
 import cats.syntax.foldable._
 import cats.syntax.functor._
-import cats.~>
 import org.typelevel.otel4s.sdk.common.Diagnostic
 import org.typelevel.otel4s.sdk.common.InstrumentationScope
 import org.typelevel.otel4s.sdk.context.Context
@@ -35,6 +35,7 @@ import org.typelevel.otel4s.trace.Span
 import org.typelevel.otel4s.trace.SpanBuilder
 import org.typelevel.otel4s.trace.SpanContext
 import org.typelevel.otel4s.trace.SpanFinalizer
+import org.typelevel.otel4s.trace.SpanHandle
 import org.typelevel.otel4s.trace.SpanKind
 import org.typelevel.otel4s.trace.SpanOps
 import org.typelevel.otel4s.trace.TraceFlags
@@ -44,6 +45,7 @@ import org.typelevel.otel4s.trace.meta.InstrumentMeta
 import scodec.bits.ByteVector
 
 import scala.collection.immutable.Queue
+import scala.concurrent.duration.FiniteDuration
 
 private final case class SdkSpanBuilder[F[_]: Temporal: Diagnostic] private (
     name: String,
@@ -63,8 +65,13 @@ private final case class SdkSpanBuilder[F[_]: Temporal: Diagnostic] private (
     def startUnmanaged: F[Span[F]] =
       start(mkState).map(backend => Span.fromBackend(backend))
 
+    def startUnmanagedHandle: F[SpanHandle[F]] =
+      startHandle
+
     def resource: Resource[F, SpanOps.Res[F]] =
-      startAsRes
+      Resource
+        .makeCase(startHandle)((handle, ec) => handle.complete(ec))
+        .map(handle => SpanOps.Res(handle.span, handle.trace))
 
     def use[A](f: Span[F] => F[A]): F[A] =
       resource.use(res => res.trace(f(res.span)))
@@ -73,36 +80,36 @@ private final case class SdkSpanBuilder[F[_]: Temporal: Diagnostic] private (
       use(_ => Temporal[F].unit)
   }
 
-  private def startAsRes: Resource[F, SpanOps.Res[F]] =
-    Resource.eval(scope.current).flatMap {
-      case spanContext if spanContext.forall(_.isValid) =>
-        startManaged.map { case (back, nt) =>
-          SpanOps.Res(Span.fromBackend(back), nt)
-        }
+  private def startHandle: F[SpanHandle[F]] =
+    Temporal[F].uncancelable { _ =>
+      scope.current.flatMap {
+        case current if current.forall(_.isValid) =>
+          val state = mkState
+          for {
+            completionStarted <- Ref.of[F, Boolean](false)
+            backend <- start(state)
+            trace <- scope.childScope(backend.context)
+          } yield {
+            def finish(exitCase: Resource.ExitCase, timestamp: Option[FiniteDuration]): F[Unit] =
+              Temporal[F].uncancelable { _ =>
+                completionStarted.getAndSet(true).flatMap {
+                  case true  => Temporal[F].unit
+                  case false =>
+                    trace {
+                      state.finalizationStrategy
+                        .lift(exitCase)
+                        .foldMapM(SpanFinalizer.run(backend, _))
+                        .guarantee(timestamp.fold(backend.end)(backend.end))
+                    }
+                }
+              }
 
-      case _ =>
-        Resource.pure(
-          SpanOps.Res(Span.fromBackend(Span.Backend.noop), FunctionK.id)
-        )
+            SpanHandle(Span.fromBackend(backend), trace, finish)
+          }
+
+        case _ => Temporal[F].pure(SpanHandle.noop[F])
+      }
     }
-
-  private def startManaged: Resource[F, (Span.Backend[F], F ~> F)] = {
-    val state = mkState
-
-    def acquire: F[Span.Backend[F]] =
-      start(state)
-
-    def release(backend: Span.Backend[F], ec: Resource.ExitCase): F[Unit] =
-      for {
-        _ <- state.finalizationStrategy.lift(ec).foldMapM(SpanFinalizer.run(backend, _))
-        _ <- backend.end
-      } yield ()
-
-    for {
-      backend <- Resource.makeCase(acquire) { case (b, ec) => release(b, ec) }
-      nt <- Resource.eval(scope.childScope(backend.context))
-    } yield (backend, nt)
-  }
 
   private def start(state: SpanBuilder.State): F[Span.Backend[F]] = {
     val idGenerator = tracerSharedState.idGenerator

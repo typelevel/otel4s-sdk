@@ -16,9 +16,12 @@
 
 package org.typelevel.otel4s.sdk.trace
 
+import cats.effect.Deferred
 import cats.effect.IO
 import cats.effect.IOLocal
+import cats.effect.Resource
 import cats.effect.std.Random
+import cats.syntax.all._
 import munit.CatsEffectSuite
 import munit.ScalaCheckEffectSuite
 import org.scalacheck.Arbitrary
@@ -35,17 +38,19 @@ import org.typelevel.otel4s.sdk.trace.data.LinkData
 import org.typelevel.otel4s.sdk.trace.exporter.InMemorySpanExporter
 import org.typelevel.otel4s.sdk.trace.exporter.SpanExporter
 import org.typelevel.otel4s.sdk.trace.processor.SimpleSpanProcessor
+import org.typelevel.otel4s.sdk.trace.processor.SpanProcessor
 import org.typelevel.otel4s.sdk.trace.samplers.Sampler
 import org.typelevel.otel4s.sdk.trace.scalacheck.Arbitraries._
 import org.typelevel.otel4s.sdk.trace.scalacheck.Gens
 import org.typelevel.otel4s.trace.SpanBuilder
 import org.typelevel.otel4s.trace.SpanContext
+import org.typelevel.otel4s.trace.SpanFinalizer
 import org.typelevel.otel4s.trace.SpanKind
 import org.typelevel.otel4s.trace.TraceScope
 import org.typelevel.otel4s.trace.meta.InstrumentMeta
 import scodec.bits.ByteVector
 
-import scala.concurrent.duration.FiniteDuration
+import scala.concurrent.duration._
 
 class SdkSpanBuilderSuite extends CatsEffectSuite with ScalaCheckEffectSuite {
 
@@ -210,6 +215,111 @@ class SdkSpanBuilderSuite extends CatsEffectSuite with ScalaCheckEffectSuite {
     } yield {
       assertEquals(childFlags.isTraceIdRandom, true)
       assertEquals(childFlags.isSampled, true)
+    }
+  }
+
+  test("unmanaged handle traces the actual span, restores scope, and keeps it open until completion") {
+    for {
+      traceScope <- createTraceScope
+      exporter <- InMemorySpanExporter.create[IO](None)
+      state <- createState(exporter)
+      builder = SdkSpanBuilder("handle", InstrumentationScope.builder("scope").build, state, traceScope)
+      handle <- builder.build.startUnmanagedHandle
+      before <- traceScope.current
+      current <- handle.trace(traceScope.current)
+      _ <- handle.trace(builder.build.use_)
+      failure = new RuntimeException("traced work failed")
+      result <- handle.trace(IO.raiseError[Unit](failure)).attempt
+      after <- traceScope.current
+      unfinished <- exporter.finishedSpans
+      _ <- handle.complete(Resource.ExitCase.Succeeded)
+      spans <- exporter.finishedSpans
+    } yield {
+      assertEquals(before, None)
+      assertEquals(current, Some(handle.span.context))
+      assertEquals(result, Left(failure))
+      assertEquals(after, None)
+      assertEquals(unfinished.map(_.name), List("handle"))
+      assertEquals(unfinished.map(_.parentSpanContext), List(Some(handle.span.context)))
+      assertEquals(spans.map(_.spanContext), List(handle.span.context))
+    }
+  }
+
+  List(Resource.ExitCase.Succeeded, Resource.ExitCase.Canceled, Resource.ExitCase.Errored(new RuntimeException("boom")))
+    .foreach { outcome =>
+      test(s"unmanaged handle applies composed finalizers once for $outcome and honors the first timestamp") {
+        val strategy = SpanFinalizer.Strategy.combine(
+          { case `outcome` => SpanFinalizer.updateName("first") },
+          { case `outcome` => SpanFinalizer.updateName("finished") }
+        )
+        for {
+          traceScope <- createTraceScope
+          exporter <- InMemorySpanExporter.create[IO](None)
+          state <- createState(exporter)
+          builder = SdkSpanBuilder("handle", InstrumentationScope.builder("scope").build, state, traceScope)
+          handle <- builder.withStartTimestamp(1.second).withFinalizationStrategy(strategy).build.startUnmanagedHandle
+          _ <- handle.complete(outcome, 2.seconds)
+          _ <- handle.complete(Resource.ExitCase.Succeeded, 3.seconds)
+          spans <- exporter.finishedSpans
+        } yield {
+          assertEquals(spans.map(_.name), List("finished"))
+          assertEquals(spans.map(_.endTimestamp), List(Some(2.seconds)))
+        }
+      }
+    }
+
+  test("later completions return while the first completion is still running in the span scope") {
+    for {
+      traceScope <- createTraceScope
+      exporter <- InMemorySpanExporter.create[IO](None)
+      state <- createState(exporter)
+      entered <- Deferred[IO, Option[SpanContext]]
+      release <- Deferred[IO, Unit]
+      processor = new SpanProcessor.Unsealed[IO] {
+        val name = "blocking"
+        val onStart = SpanProcessor.OnStart.noop[IO]
+        val onEnd = SpanProcessor.OnEnd[IO] { span =>
+          traceScope.current.flatMap(entered.complete).void *> release.get *> state.spanProcessor.onEnd(span)
+        }
+        val forceFlush = IO.unit
+      }
+      builder = SdkSpanBuilder(
+        "handle",
+        InstrumentationScope.builder("scope").build,
+        state.copy(spanProcessor = processor),
+        traceScope
+      )
+      handle <- builder.build.startUnmanagedHandle
+      first <- handle.complete(Resource.ExitCase.Succeeded).start
+      current <- entered.get
+      _ <- handle.complete(Resource.ExitCase.Canceled).timeout(2.seconds)
+      _ <- release.complete(())
+      _ <- first.joinWithNever
+      spans <- exporter.finishedSpans
+    } yield {
+      assertEquals(current, Some(handle.span.context))
+      assertEquals(spans.size, 1)
+    }
+  }
+
+  test("unmanaged handles respect noop scopes and dropped sampling") {
+    for {
+      traceScope <- createTraceScope
+      exporter <- InMemorySpanExporter.create[IO](None)
+      state <- createState(exporter, sampler = Sampler.alwaysOff)
+      builder = SdkSpanBuilder("handle", InstrumentationScope.builder("scope").build, state, traceScope)
+      dropped <- builder.build.startUnmanagedHandle
+      current <- dropped.trace(traceScope.current)
+      noop <- traceScope.noopScope(builder.build.startUnmanagedHandle)
+      _ <- dropped.complete(Resource.ExitCase.Succeeded)
+      _ <- noop.complete(Resource.ExitCase.Succeeded)
+      spans <- exporter.finishedSpans
+    } yield {
+      assertEquals(current, Some(dropped.span.context))
+      assert(dropped.span.context.isValid)
+      assert(!dropped.span.context.isSampled)
+      assert(!noop.span.context.isValid)
+      assertEquals(spans, Nil)
     }
   }
 
