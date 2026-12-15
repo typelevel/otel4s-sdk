@@ -189,7 +189,7 @@
               <td><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/context/api-propagators.md#operations">Inject/Extract operations for carrier propagation</a></td>
               <td>Compliant</td>
               <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/context/propagation/W3CTraceContextPropagator.scala#L48-L51">W3CTraceContextPropagator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/context/propagation/W3CTraceContextPropagator.scala#L87-L103">W3CTraceContextPropagator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/test/scala/org/typelevel/otel4s/sdk/trace/context/propagation/W3CTraceContextPropagatorSuite.scala#L29-L36">W3CTraceContextPropagatorSuite.scala</a></td>
-              <td>W3C tracecontext propagator implements extraction and injection with tests.</td>
+              <td>W3C tracecontext propagator implements extraction and injection with tests. <code>Tracer.extractSpanContext</code> uses configured propagators to read valid sampled or unsampled span contexts without changing the ambient context; covered by <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/all/src/test/scala/org/typelevel/otel4s/sdk/trace/SdkTracerSuite.scala">SdkTracerSuite.scala</a>.</td>
             </tr>
             <tr>
               <td>Composite propagator</td>

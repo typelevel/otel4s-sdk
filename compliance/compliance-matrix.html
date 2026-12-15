@@ -260,7 +260,7 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#tracer-operations">Tracer</a></strong> / Mark Span active</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s/blob/main/core/trace/src/main/scala/org/typelevel/otel4s/trace/Tracer.scala#L52-L100">Tracer.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s/blob/main/core/trace/src/main/scala/org/typelevel/otel4s/trace/Tracer.scala#L52-L100">Tracer.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L83-L111">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#tracer-operations">Tracer</a></strong> / Safe for concurrent calls</td>
@@ -290,25 +290,25 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#spancontext">SpanContext</a></strong> / <a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#traceid-randomness">Support W3C Trace Context Level 2 randomness</a></td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/IdGenerator.scala#L45-L55">IdGenerator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L157-L237">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/test/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilderSuite.scala#L160-L214">SdkSpanBuilderSuite.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/IdGenerator.scala#L45-L55">IdGenerator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L164-L236">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/test/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilderSuite.scala#L160-L214">SdkSpanBuilderSuite.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / Create root span</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / Create with default parent (active span)</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / Create with parent from Context</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / No explicit parent Span/SpanContext allowed</td>
@@ -338,13 +338,13 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / End</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L83-L111">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / End with timestamp</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L83-L111">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#span">Span</a></strong> / IsRecording</td>
@@ -452,19 +452,19 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#specifying-links">Span linking</a></strong> / Links can be recorded on span creation</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#specifying-links">Span linking</a></strong> / Links can be recorded after span creation</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#specifying-links">Span linking</a></strong> / Links order is preserved</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L82-L183">SdkSpanBackend.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/api.md#add-events">Span events</a></strong> / AddEvent</td>
@@ -506,7 +506,7 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sampling">Sampling</a></strong> / ShouldSample gets full parent Context</td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/samplers/Sampler.scala#L55-L63">Sampler.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/samplers/Sampler.scala#L55-L63">Sampler.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sampling">Sampling</a></strong> / Sampler: JaegerRemoteSampler</td>
@@ -518,13 +518,13 @@
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sampling">Sampling</a></strong> / <a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sdk-span-creation">New Span ID created also for non-recording Spans</a></td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sampling">Sampling</a></strong> / <a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#id-generators">IdGenerators</a></td>
               <td><code>+</code></td>
               <td></td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L148-L198">SdkSpanBuilder.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L154-L212">SdkSpanBuilder.scala</a></td>
             </tr>
             <tr>
               <td><strong><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sampling">Sampling</a></strong> / <a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#span-limits">SpanLimits</a></td>

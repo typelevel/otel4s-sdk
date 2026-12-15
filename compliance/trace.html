@@ -252,7 +252,7 @@
               <td>Id generator</td>
               <td><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#idgenerator-randomness-1">IdGenerator randomness extension controls random flag</a></td>
               <td>Compliant</td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/IdGenerator.scala#L46-L56">IdGenerator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L156-L159">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk-contrib/aws/xray/src/main/scala/org/typelevel/otel4s/sdk/trace/contrib/aws/xray/AwsXRayIdGenerator.scala#L66-L81">AwsXRayIdGenerator.scala</a></td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/IdGenerator.scala#L46-L56">IdGenerator.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L164-L171">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk-contrib/aws/xray/src/main/scala/org/typelevel/otel4s/sdk/trace/contrib/aws/xray/AwsXRayIdGenerator.scala#L66-L81">AwsXRayIdGenerator.scala</a></td>
               <td>Root span contexts set the random-trace-id flag based on <code>IdGenerator.generatesRandomTraceId</code>; child spans preserve the parent random bit.</td>
             </tr>
             <tr>
@@ -315,8 +315,8 @@
               <td>Span lifecycle</td>
               <td><a href="https://github.com/open-telemetry/opentelemetry-specification/blob/v1.53.0/specification/trace/sdk.md#sdk-span-creation">Span creation/ending via SdkSpanBuilder + SdkSpanBackend</a></td>
               <td>Partial</td>
-              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L149-L154">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L323-L329">SdkSpanBackend.scala</a></td>
-              <td>SpanId generated before ShouldSample (spec order is ShouldSample then SpanId)</td>
+              <td><a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L83-L111">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBuilder.scala#L155-L160">SdkSpanBuilder.scala</a>, <a href="https://github.com/typelevel/otel4s-sdk/blob/main/sdk/trace/src/main/scala/org/typelevel/otel4s/sdk/trace/SdkSpanBackend.scala#L171-L182">SdkSpanBackend.scala</a></td>
+              <td>Managed spans and unmanaged handles share completion: first outcome/timestamp wins, finalization and end run uncancelably in the span scope. SpanId is still generated before ShouldSample (spec order is ShouldSample then SpanId).</td>
             </tr>
           </tbody>
         </table>
