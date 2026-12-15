@@ -101,7 +101,7 @@ val OpenTelemetryProtoVersion = "1.11.1-alpha"
 val ScodecVersion = "1.2.5"
 val Http4sVersion = "0.23.39"
 val CirceVersion = "0.14.17"
-val ScalaPBCirceVersion = "0.16.0"
+val ScalaPBCirceVersion = "0.18.0"
 val CaseInsensitiveVersion = "1.5.0"
 val ScalaJavaTimeVersion = "2.7.0"
 val ScribeVersion = "3.17.0"
@@ -371,28 +371,6 @@ lazy val `sdk-exporter-proto` =
       Compile / PB.targets ++= Seq(
         scalapb.gen(grpc = false) -> (Compile / sourceManaged).value / "scalapb"
       ),
-      Compile / PB.generate := {
-        val files = (Compile / PB.generate).value
-
-        files.filter(_.isFile).foreach { file =>
-          val content = IO.read(file)
-
-          // see: https://github.com/scalapb/ScalaPB/issues/1778
-          val updated = content
-            .replaceAll(
-              """(?m)^object (\w+) extends _root_\.scalapb\.GeneratedEnumCompanion\[\w+\]""",
-              "private[exporter] object $1 extends _root_.scalapb.GeneratedEnumCompanion[$1]"
-            )
-            .replaceAll(
-              """(?m)^object (\w+) extends _root_\.scalapb\.GeneratedFileObject""",
-              "private[exporter] object $1 extends _root_.scalapb.GeneratedFileObject"
-            )
-
-          IO.write(file, updated)
-        }
-
-        files
-      },
       scalacOptions := {
         val opts = scalacOptions.value
         if (tlIsScala3.value) opts.filterNot(_ == "-Wvalue-discard") else opts
