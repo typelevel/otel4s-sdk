@@ -33,6 +33,7 @@ import munit.TestOptions
 import org.typelevel.otel4s.Attribute
 import org.typelevel.otel4s.Attributes
 import org.typelevel.otel4s.context.propagation.PassThroughPropagator
+import org.typelevel.otel4s.context.propagation.TextMapGetter
 import org.typelevel.otel4s.context.propagation.TextMapPropagator
 import org.typelevel.otel4s.sdk.common.InstrumentationScope
 import org.typelevel.otel4s.sdk.context.Context
@@ -57,6 +58,123 @@ import scala.util.control.NoStackTrace
 
 class SdkTracerSuite extends CatsEffectSuite {
   import SdkTracerSuite.*
+
+  List("00", "01").foreach { flags =>
+    sdkTest(s"extractSpanContext: preserves remote identifiers, flags ($flags), and trace state") { sdk =>
+      val traceId = "84b54e9330faae5350f0dd8673c98146"
+      val spanId = "279fa73bc935cc05"
+      val headers = Map(
+        "traceparent" -> s"00-$traceId-$spanId-$flags",
+        "tracestate" -> "vendor=value,other=second"
+      )
+
+      for {
+        tracer <- sdk.tracerProvider.get("tracer")
+        extracted <- tracer.extractSpanContext(headers)
+        _ <- tracer.currentSpanContext.assertEquals(None)
+        spans <- sdk.finishedSpans
+      } yield {
+        val context = extracted.getOrElse(fail("expected a valid extracted context"))
+        assertEquals(context.traceIdHex, traceId)
+        assertEquals(context.spanIdHex, spanId)
+        assertEquals(context.traceFlags.isSampled, flags == "01")
+        assert(context.isRemote)
+        assertEquals(context.traceState.asMap.toVector, Vector("vendor" -> "value", "other" -> "second"))
+        assertEquals(spans, Nil)
+      }
+    }
+  }
+
+  sdkTest(
+    "extractSpanContext: preserves the ambient span and custom context",
+    additionalPropagators = List(PassThroughPropagator("foo"))
+  ) { sdk =>
+    val headers = Map(
+      "traceparent" -> "00-84b54e9330faae5350f0dd8673c98146-279fa73bc935cc05-01",
+      "foo" -> "incoming"
+    )
+
+    for {
+      tracer <- sdk.tracerProvider.get("tracer")
+      _ <- tracer.joinOrRoot(Map("foo" -> "ambient")) {
+        tracer.span("local").use { local =>
+          for {
+            before <- tracer.propagate(Map.empty[String, String])
+            _ <- tracer.extractSpanContext(headers).map(_.map(_.spanIdHex)).assertEquals(Some("279fa73bc935cc05"))
+            _ <- tracer.currentSpanContext.assertEquals(Some(local.context))
+            _ <- tracer.propagate(Map.empty[String, String]).assertEquals(before)
+            _ <- tracer.noopScope {
+              tracer.extractSpanContext(headers).map(_.map(_.spanIdHex)).assertEquals(Some("279fa73bc935cc05"))
+            }
+            _ <- tracer.currentSpanContext.assertEquals(Some(local.context))
+          } yield ()
+        }
+      }
+      _ <- tracer.currentSpanContext.assertEquals(None)
+      spans <- sdk.finishedSpans
+    } yield assertEquals(spans.map(_.name), List("local"))
+  }
+
+  sdkTest("extractSpanContext: missing or invalid headers do not fall back to the ambient span") { sdk =>
+    val carriers = List(
+      Map.empty[String, String],
+      Map("traceparent" -> "malformed"),
+      Map("traceparent" -> "00-00000000000000000000000000000000-279fa73bc935cc05-01"),
+      Map("traceparent" -> "00-84b54e9330faae5350f0dd8673c98146-0000000000000000-01")
+    )
+
+    for {
+      tracer <- sdk.tracerProvider.get("tracer")
+      _ <- tracer.span("local").use { local =>
+        carriers.foldLeft(IO.unit) { (previous, carrier) =>
+          previous *> tracer.extractSpanContext(carrier).assertEquals(None) *>
+            tracer.currentSpanContext.assertEquals(Some(local.context))
+        }
+      }
+    } yield ()
+  }
+
+  sdkTest("extractSpanContext: lifted tracers retain extraction behavior") { sdk =>
+    val headers = Map("traceparent" -> "00-84b54e9330faae5350f0dd8673c98146-279fa73bc935cc05-00")
+
+    for {
+      tracer <- sdk.tracerProvider.get("tracer")
+      lifted = tracer.liftTo[OptionT[IO, *]]
+      expected <- tracer.extractSpanContext(headers)
+      _ <- lifted.extractSpanContext(headers).value.assertEquals(Some(expected))
+      _ <- lifted.extractSpanContext(Map.empty[String, String]).value.assertEquals(Some(None))
+    } yield ()
+  }
+
+  test("extractSpanContext: respects the configured propagators") {
+    TracesTestkit.inMemory[IO]().use { kit =>
+      for {
+        tracer <- kit.tracerProvider.get("test")
+        _ <- tracer
+          .extractSpanContext(Map("traceparent" -> "00-84b54e9330faae5350f0dd8673c98146-279fa73bc935cc05-01"))
+          .assertEquals(None)
+      } yield ()
+    }
+  }
+
+  sdkTest("extractSpanContext: suspends carrier access and failures without changing the current span") { sdk =>
+    val error = new RuntimeException("carrier failure")
+    implicit val getter: TextMapGetter[Unit] = new TextMapGetter[Unit] {
+      def get(carrier: Unit, key: String): Option[String] = throw error
+      def keys(carrier: Unit): Iterable[String] = throw error
+    }
+
+    for {
+      tracer <- sdk.tracerProvider.get("tracer")
+      _ <- tracer.span("local").use { local =>
+        val extracted = tracer.extractSpanContext(())
+        for {
+          _ <- extracted.attempt.assertEquals(Left(error))
+          _ <- tracer.currentSpanContext.assertEquals(Some(local.context))
+        } yield ()
+      }
+    } yield ()
+  }
 
   sdkTest("propagate instrumentation info") { sdk =>
     val expected = InstrumentationScope

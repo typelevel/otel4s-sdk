@@ -114,6 +114,7 @@ private final class W3CTraceContextPropagator extends TextMapPropagator[Context]
 
     val result = members
       .take(Const.TraceStateMaxMembers)
+      .reverseIterator
       .foldLeft(TraceState.empty) { (acc, entry) =>
         val parts = entry.split(Const.TraceStateKeyValueDelimiter)
         if (parts.length == 2) acc.updated(parts(0), parts(1)) else acc
