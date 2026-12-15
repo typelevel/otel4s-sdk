@@ -124,6 +124,7 @@ class W3CTraceContextPropagatorSuite extends ScalaCheckSuite {
       val expected = asRemote(ctx, Some(state))
 
       assertEquals(getSpanContext(result), Some(expected))
+      assertEquals(getSpanContext(result).map(_.traceState.asMap.toVector), Some(state.asMap.toVector))
     }
   }
 

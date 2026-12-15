@@ -82,6 +82,12 @@ private final class SdkTracer[F[_]: Temporal: Diagnostic] private[trace] (
     traceScope.withContext(context)(fa)
   }
 
+  def extractSpanContext[C: TextMapGetter](carrier: C): F[Option[SpanContext]] =
+    Temporal[F].unit.map { _ =>
+      val context = propagators.textMapPropagator.extract(Context.root, carrier)
+      context.get(SdkContextKeys.SpanContextKey).filter(_.isValid)
+    }
+
   def propagate[C: TextMapUpdater](carrier: C): F[C] =
     traceScope.contextReader { ctx =>
       propagators.textMapPropagator.inject(ctx, carrier)
